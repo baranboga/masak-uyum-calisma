@@ -140,6 +140,9 @@ input[type=search] { width: 100%; max-width: 460px; }
 .gizli { display: none !important; }
 .ortada { text-align: center; }
 .kucuk-yazi { font-size: .86rem; color: var(--muted); }
+.cip.pdf { background: var(--warn-bg); color: var(--warn); }
+.cip.pdf:hover { text-decoration: none; filter: brightness(.94); }
+.cip small, .aciklama small, .arka small { font-weight: 500; opacity: .8; }
 
 </style>
 <meta name="robots" content="noindex, nofollow">
@@ -158,6 +161,7 @@ input[type=search] { width: 100%; max-width: 460px; }
   <main id="ana"><p>Yükleniyor…</p></main>
 </div>
 <script>
+window.PDF_AYAR = {"uzak":true,"notlar":"https://spl.com.tr/wp-content/uploads/2026/07/Masak_Rehber.pdf","rehber":{"bankalar":{"ad":"ŞİB Rehberi – Bankalar","url":"https://ms.hmb.gov.tr/uploads/sites/12/2024/05/MSK-RHB-SIB-001-2.pdf"},"hawala":{"ad":"Hawala Rehberi","url":"https://ms.hmb.gov.tr/uploads/sites/12/2026/09/HAWALA-VE-BENZERI-ALTERNATIF-DEGER-TRANSFER-SISTEMLERININ-TESPITI-VE-SUPHELI-ISLEM-BILDIRIMI-REHBERI-3f74e7d6091bb3ab.pdf"},"kiralik":{"ad":"Kiralık Hesap Rehberi","url":"https://ms.hmb.gov.tr/uploads/sites/12/2026/10/KIRALIK-HESAP-SIB-REHBERI-2eda448ac6d123d7.pdf"},"kripto":{"ad":"ŞİB Rehberi – Kripto (KVHS)","url":"https://ms.hmb.gov.tr/uploads/sites/12/2024/07/KVHS-REHBER-2-0.pdf"},"odeme":{"ad":"ŞİB Rehberi – Ödeme/E-Para","url":"https://ms.hmb.gov.tr/uploads/sites/12/2024/06/MSK-RHB-SIB-006-2.pdf"}}};
 window.ICERIK = { konular: [], sozluk: [], kartlar: [], sorular: [] };
 // Ana konu listesi — SPL "Uyum Görevlisi Yetkilendirme Sınavı Kılavuzu" (Mart 2026) tablosuyla birebir.
 // soru: resmi sınavda o alt başlıktan gelen soru sayısı. sayfalar: SPL çalışma notları 22.07.2026 sürümü (kitap sayfası).
@@ -7773,7 +7777,18 @@ ICERIK.sorular.push(
   const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(36); };
   const modulCip = k => `<span class="cip ${k.modul === 2 ? "m2" : ""}">Modül ${k.modul}</span>`;
   const soruYaz = s => esc(String(s || "").replace(/<br\s*\/?>/gi, "\n").replace(/<\/?(strong|b|em|i)>/gi, ""));
-  const sayfaYaz = s => (typeof s === "number" || /^\d+$/.test(String(s))) ? `Notlar s.${s}` : esc(s);
+  // ---- PDF bağlantıları: bilgisayarda klasördeki kopya, web sürümünde SPL/MASAK'ın resmi adresleri
+  const PDF = window.PDF_AYAR || { uzak: false, notlar: "kaynaklar/01_SPL/Masak_Rehber_2026-07_SPL_Calisma_Notlari.pdf", rehber: {} };
+  const PDF_FARK = 16; // kitap sayfası + 16 = PDF sayfası
+  const pdfUrl = s => `${PDF.notlar}#page=${Number(s) + PDF_FARK}`;
+  const DIS = `target="_blank" rel="noopener"`;
+  const notLink = (bas, son) => `<a class="cip pdf" ${DIS} href="${pdfUrl(bas)}" title="SPL notlarını ${bas}. sayfada aç (PDF sayfası ${bas + PDF_FARK})">📖 s.${bas}${son ? "-" + son : ""}${PDF.uzak ? ` <small>(PDF ${bas + PDF_FARK})</small>` : ""} ↗</a>`;
+  const pdfButonlari = str => [...String(str || "").matchAll(/(\d{1,3})(?:\s*-\s*(\d{1,3}))?/g)]
+    .map(m => [Number(m[1]), m[2] ? Number(m[2]) : null]).filter(([b]) => b >= 1 && b <= 332).map(([b, s]) => notLink(b, s)).join(" ");
+  const REHBER_ESLE = [[/hawala/i, "hawala"], [/kiral[ıi]k/i, "kiralik"], [/kripto|kvhs|T-010/i, "kripto"], [/ödeme|e-para|T-006/i, "odeme"], [/bankalar|T-001/i, "bankalar"]];
+  const rehberLink = s => { const e = REHBER_ESLE.find(([r]) => r.test(s)); const r = e && PDF.rehber[e[1]]; return r ? `<a ${DIS} href="${r.url}">${esc(s)} ↗</a>` : esc(s); };
+  const sayfaYaz = s => (typeof s === "number" || /^\d+$/.test(String(s))) ? `<a ${DIS} href="${pdfUrl(s)}">Notlar s.${s} ↗</a>${PDF.uzak ? ` <small>(PDF sayfası ${Number(s) + PDF_FARK})</small>` : ""}` : (/rehber|T-0\d\d/i.test(String(s)) ? rehberLink(String(s)) : esc(s));
+  const rehberButonlari = () => Object.values(PDF.rehber).map(r => `<a class="cip pdf" ${DIS} href="${r.url}">📘 ${esc(r.ad)} ↗</a>`).join(" ");
 
   // ---------------- durum ----------------
   const ANAHTAR = "masakUyum.v1";
@@ -7924,7 +7939,7 @@ ICERIK.sorular.push(
     const denemeBtn = g.tur === "deneme" ? (() => { const m = /MODÜL (\d)/.exec(g.baslik), d = /Deneme (\d)/.exec(g.baslik); return m && d ? `<a class="btn kucuk ana" href="#deneme/${m[1]}/${d[1]}">⏱️ Denemeyi aç</a>` : ""; })() : "";
     return `<div class="${cls}">
       <div class="satir"><h3>Gün ${g.gun} · ${esc(g.baslik)}</h3><span class="bosluk"></span><span class="kucuk-yazi">${trTarih(tarih)}</span></div>
-      <div class="satir" style="margin:6px 0">${g.sayfalar && g.sayfalar !== "—" ? `<span class="cip uyari">📖 s. ${esc(g.sayfalar)}</span>` : ""} ${konular}</div>
+      <div class="satir" style="margin:6px 0">${g.sayfalar === "Rehberler" ? rehberButonlari() : pdfButonlari(g.sayfalar)} ${konular}</div>
       ${acik !== false ? g.gorevler.map((t, i) => `<label class="gorev ${S.gorev[gorevId(g, i)] ? "tamam" : ""}"><input type="checkbox" data-gorev="${gorevId(g, i)}" ${S.gorev[gorevId(g, i)] ? "checked" : ""}><span>${esc(t)}</span></label>`).join("") : ""}
       ${g.not ? `<div class="not">💡 ${esc(g.not)}</div>` : ""}
       <div class="btnlar">${quizBtn}${denemeBtn}${g.konular.length ? `<a class="btn kucuk" href="#kartlar/gun/${g.gun}">🗂️ Günün kartları</a>` : ""}</div>
@@ -7941,7 +7956,7 @@ ICERIK.sorular.push(
     const haftalar = [1, 2, 3, 4, 5, 6];
     const baslik = ["", "Kurumlar ve uluslararası çerçeve", "Suç tarafı: aklama, TF, dondurma, KİS", "Fintek, ŞİB, erteleme, tipolojiler + Modül 1 denemesi", "Modül 2 çekirdeği: Müşterinin Tanınması", "UKT, uyum yönetimi, denetim + Modül 2 denemesi", "Pekiştirme ve 2. denemeler"];
     $("#ana").innerHTML = `<h1>6 haftalık program</h1>
-      <p class="alt">Günde ~1,5 saat · haftada 6 çalışma + 1 tekrar günü. Başlangıç: <b>${trTarih(S.baslangic)}</b> (Panel'den değiştirebilirsin). Sayfalar senin PDF'ine (22.07.2026 sürümü) göredir.</p>` +
+      <p class="alt">Günde ~1,5 saat · haftada 6 çalışma + 1 tekrar günü. Başlangıç: <b>${trTarih(S.baslangic)}</b> (Panel'den değiştirebilirsin). <b>📖 düğmeleri</b> SPL notlarını (22.07.2026 sürümü) ilgili sayfada açar.${PDF.uzak ? " Telefonda PDF baştan açılırsa düğmedeki <b>PDF sayfa</b> numarasına kaydır." : ""}</p>` +
       haftalar.map(h => { const gunler = PROGRAM.filter(g => g.hafta === h); const bitti = gunler.filter(gunBitti).length;
         return `<details class="hafta" ${Math.ceil(bg / 7) === h ? "open" : ""}><summary>Hafta ${h} — ${baslik[h]} <span class="cip ${bitti === gunler.length ? "ok" : ""}">${bitti}/${gunler.length} gün</span></summary>${gunler.map(g => gunKarti(g)).join("")}</details>`; }).join("");
     gorevBagla();
@@ -7975,7 +7990,7 @@ ICERIK.sorular.push(
     const kardes = KONULAR.filter(x => x.ana === k.ana);
     const sira = KONULAR.indexOf(k);
     $("#ana").innerHTML = `
-      <div class="satir">${modulCip(k)}<span class="cip uyari">Sınavda ${k.soru} soru</span><span class="cip">📖 s. ${esc(k.sayfalar)}</span>${st.oran !== null ? `<span class="cip ${st.oran >= .7 ? "ok" : st.oran >= .5 ? "uyari" : "kotu"}">Başarın %${Math.round(st.oran * 100)}</span>` : ""}</div>
+      <div class="satir">${modulCip(k)}<span class="cip uyari">Sınavda ${k.soru} soru</span>${pdfButonlari(k.sayfalar)}${/rehber/i.test(k.sayfalar) ? " " + rehberButonlari() : ""}${st.oran !== null ? `<span class="cip ${st.oran >= .7 ? "ok" : st.oran >= .5 ? "uyari" : "kotu"}">Başarın %${Math.round(st.oran * 100)}</span>` : ""}</div>
       <h1 style="margin-top:10px">${esc(k.alt)}</h1>
       <p class="alt">${esc(k.ana)}${kardes.length > 1 ? " · Bu başlıkta: " + kardes.map(x => x.id === id ? `<b>${esc(x.alt.split(",")[0])}</b>` : `<a href="#konu/${x.id}">${esc(x.alt.split(",")[0])}</a>`).join(" · ") : ""}</p>
       ${o ? `
@@ -7985,7 +8000,7 @@ ICERIK.sorular.push(
         ${guncel.length ? `<div class="guncel-kutu"><h3>⚠️ Notlardan sonra değişti</h3>${guncel.map(d => `<p><b>${esc(d.tarih)} — ${esc(d.baslik)}</b><br>${d.metin}<br><span class="kucuk-yazi">${esc(d.dayanak)}</span></p>`).join("")}</div>` : ""}
         ${o.hukukcuKopru ? `<div class="kopru"><h3>⚖️ Hukukçu için köprü</h3>${o.hukukcuKopru}</div>` : ""}
         ${o.sinavdaDikkat && o.sinavdaDikkat.length ? `<div class="dikkat"><h3>🎯 Sınavda dikkat</h3><ul>${o.sinavdaDikkat.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
-      ` : `<div class="kart">Bu konunun özeti henüz eklenmedi. Notlarda s. ${esc(k.sayfalar)} aralığını oku.</div>`}
+      ` : `<div class="kart">Bu konunun özeti henüz eklenmedi. Notlarda şu sayfaları oku: ${pdfButonlari(k.sayfalar)}</div>`}
       ${terimler.length ? `<h2>Terimler</h2><div class="kart">${terimler.map(s => `<div class="sozluk-terim"><b>${esc(s.terim)}</b> — ${esc(s.tanim)}</div>`).join("")}</div>` : ""}
       <h2>Çalış</h2>
       <div class="btnlar">
