@@ -219,8 +219,8 @@ window.KONULAR = [
   const std = (oku) => [
     `Oku: ${oku}`,
     "Uygulamadaki konu özetini ve 'Hukukçu için köprü' kutusunu oku",
-    "Yeni ezber kartlarını çalış",
-    "Konu quizini çöz (en az 10 soru), yanlışlarının açıklamasını oku"
+    "Günün ezber kartlarını çalış",
+    "Günün quizini çöz (o günün sayfalarından), yanlışlarının açıklamasını oku"
   ];
   window.PROGRAM = [
     // ---------------- HAFTA 1 — Kurumlar, FATF, ulusal koordinasyon, aklamaya giriş ----------------
@@ -7854,6 +7854,30 @@ ICERIK.sorular.push(
   }
 
   // ---------------- program günleri ----------------
+  // Bir konu birden çok çalışma gününe bölünmüşse (ör. FATF: Gün 2 s.7-19, Gün 3 s.20-41), her kart/soru
+  // kaynak sayfasına göre TEK bir güne atanır; sayfası belli olmayanlar konunun son çalışma gününe gider.
+  // Tekrar ve deneme günlerinde konunun tüm kart/soruları gelir.
+  const sayfaNo = s => {
+    if (typeof s === "number") return s;
+    const t = String(s == null ? "" : s);
+    const m = /^\s*(?:s\.\s*)?(\d{1,3})(?:\s*-\s*\d{1,3})?\s*$/.exec(t); if (m) return Number(m[1]);
+    const g = /\bs\.\s*(\d{1,3})\b/.exec(t); return g ? Number(g[1]) : null; // "Tedbirler Yön. md.16 (s.180)" gibi
+  };
+  const araliklar = str => [...String(str || "").matchAll(/(\d{1,3})(?:\s*-\s*(\d{1,3}))?/g)].map(m => [Number(m[1]), m[2] ? Number(m[2]) : Number(m[1])]).filter(([a]) => a >= 1 && a <= 332);
+  const CALISMA_GUNLERI = {};
+  PROGRAM.filter(g => g.tur === "calisma").forEach(g => g.konular.forEach(id => (CALISMA_GUNLERI[id] = CALISMA_GUNLERI[id] || []).push(g)));
+  const ogeGunu = o => {
+    const gunler = CALISMA_GUNLERI[o.konu] || [];
+    if (gunler.length <= 1) return gunler.length ? gunler[0].gun : null;
+    const s = sayfaNo(o.sayfa);
+    if (s === null) return gunler[gunler.length - 1].gun;
+    const icinde = gunler.find(g => araliklar(g.sayfalar).some(([a, b]) => s >= a && s <= b));
+    if (icinde) return icinde.gun;
+    // sayfa konunun günlerinin dışında kalıyorsa en yakın aralığa sahip güne ata
+    const uzaklik = g => Math.min(...araliklar(g.sayfalar).map(([a, b]) => s < a ? a - s : s - b));
+    return gunler.reduce((en, g) => uzaklik(g) < uzaklik(en) ? g : en).gun;
+  };
+  const gunIcin = (g, o) => g.konular.includes(o.konu) && (g.tur !== "calisma" || ogeGunu(o) === g.gun);
   const gunTarih = g => gunEkle(S.baslangic, g.gun - 1);
   const bugunGun = () => { const f = gunFarki(S.baslangic, bugun()) + 1; return Math.min(Math.max(f, 1), PROGRAM.length); };
   const gorevId = (g, i) => `${g.gun}-${i}`;
@@ -8044,7 +8068,7 @@ ICERIK.sorular.push(
   EKRAN.kartlar = function (tip, arg) {
     let deste, ad;
     if (tip === "konu" && KONU[arg]) { deste = KARTLAR.filter(c => c.konu === arg); ad = KONU[arg].alt; }
-    else if (tip === "gun") { const g = PROGRAM[Number(arg) - 1]; deste = g ? KARTLAR.filter(c => g.konular.includes(c.konu)) : []; ad = g ? `Gün ${g.gun}: ${g.baslik}` : ""; }
+    else if (tip === "gun") { const g = PROGRAM[Number(arg) - 1]; deste = g ? KARTLAR.filter(c => gunIcin(g, c)) : []; ad = g ? `Gün ${g.gun}: ${g.baslik}` : ""; }
     else if (tip === "guncel") { deste = KARTLAR.filter(c => c.konu === "guncel"); ad = "Güncel değişiklikler"; }
     else if (tip === "hepsi") { deste = KARTLAR.slice(); ad = "Tüm kartlar"; }
     else if (tip === "vadeli") { deste = KARTLAR.filter(kartVadeli); ad = "Bugünün kartları"; }
@@ -8106,7 +8130,7 @@ ICERIK.sorular.push(
     let liste = [], ad = "";
     const banka = SORULAR.filter(q => q.havuz === "banka");
     if (tip === "konu" && KONU[arg]) { liste = karistir(banka.filter(q => q.konu === arg)); ad = KONU[arg].alt; }
-    else if (tip === "gun") { const g = PROGRAM[Number(arg) - 1]; if (g) { const once = karistir(banka.filter(q => g.konular.includes(q.konu))); liste = once.filter(q => !S.cevap[q.id]).concat(once.filter(q => S.cevap[q.id])).slice(0, 12); ad = `Gün ${g.gun}: ${g.baslik}`; } }
+    else if (tip === "gun") { const g = PROGRAM[Number(arg) - 1]; if (g) { const once = karistir(banka.filter(q => gunIcin(g, q))); liste = once.filter(q => !S.cevap[q.id]).concat(once.filter(q => S.cevap[q.id])).slice(0, 12); ad = `Gün ${g.gun}: ${g.baslik}`; } }
     else if (tip === "karisik") { const [m, n] = String(arg).split("-").map(Number); liste = karistir(banka.filter(q => !m || KONU[q.konu].modul === m)).slice(0, n || 20); ad = `Karışık${m ? " — Modül " + m : ""}`; }
     else if (tip === "yanlis") { liste = karistir(SORULAR.filter(q => soruAcik(q) && sonCevap(q) === false)); ad = "Yanlışlarım"; }
     else if (tip === "yeni") { liste = karistir(banka.filter(q => !S.cevap[q.id])).slice(0, 20); ad = "Hiç çözmediklerim"; }
