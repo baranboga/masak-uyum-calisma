@@ -223,33 +223,34 @@ window.KONULAR = [
     "Konu quizini çöz (en az 10 soru), yanlışlarının açıklamasını oku"
   ];
   window.PROGRAM = [
-    // ---------------- HAFTA 1 — Kurumlar ve uluslararası çerçeve ----------------
+    // ---------------- HAFTA 1 — Kurumlar, FATF, ulusal koordinasyon, aklamaya giriş ----------------
     G(1, "Başlangıç + MASAK ve görevleri", ["m1_1"], "1-6", [
       "Panelde sınav tarihini ve başlangıç tarihini gir",
       "Sözlükte 'Temel finans' terimlerinin ilk 20'sine göz at (EFT, SWIFT, muhabir banka…)",
       ...std("s.1-6 (MASAK'ın görevleri, Kurul, denetim elemanı)")
     ], "calisma", "İlk gün yavaş başla. Amaç, sınavın iskeletini ve MASAK'ı tanımak."),
-    G(2, "FATF ve mali istihbarat birimleri (1/2)", ["m1_2_1"], "7-23", std("s.7-23 (MİB modelleri ve fonksiyonları, FATF tarihçesi, üyeler, FSRB'ler, FATF'in görevleri)")),
-    G(3, "FATF tavsiyeleri, değerlendirme, Egmont (2/2)", ["m1_2_1"], "20-41", std("s.20-41 (40 Tavsiye, etkililik kriterleri, karşılıklı değerlendirme, gri/kara liste, Egmont, Türkiye raporları 2007-2014-2019)")),
-    G(4, "Uluslararası sözleşmeler + Ulusal Risk Değerlendirmesi", ["m1_2_2", "m1_3_1"], "42-49, 65, 162-164", std("s.162-164 (uluslararası metinler), s.65 (sözleşmeler), s.42-49 (URD)")),
+    // İlk iki hafta notların kendi sırasını izler (s.1 → s.133), sayfalar arası geri/ileri atlama yok.
+    G(2, "Mali istihbarat birimleri ve FATF'e giriş", ["m1_2_1"], "7-19", std("s.7-19 (MİB modelleri ve fonksiyonları, FATF tarihçesi, üyeler, FSRB'ler, FATF'in görevleri)")),
+    G(3, "FATF tavsiyeleri, değerlendirme, Egmont", ["m1_2_1"], "20-41", std("s.20-41 (40 Tavsiye, etkililik kriterleri, karşılıklı değerlendirme, gri/kara liste, Egmont, Türkiye raporları 2007-2014-2019)")),
+    G(4, "Ulusal Risk Değerlendirmesi", ["m1_3_1"], "42-49", std("s.42-49 (aklama/TF ve KİS ulusal risk değerlendirmeleri)")),
     G(5, "Ulusal strateji belgeleri", ["m1_3_2"], "50-58", std("s.50-58 (aklama/TF ve KİS strateji belgeleri)")),
-    G(6, "BM yaptırımları ve OFAC", ["m1_2_3"], "77-84", [
-      ...std("s.77-84 (BMGK kararları, FATF'te dondurma, OFAC yaptırım türleri ve istisnalar)"),
-      "Güncel sekmesinde Tebliğ 34'ü (BM listeleri, 23.09.2026) oku"
-    ]),
-    G(7, "Hafta 1 tekrarı", ["m1_1", "m1_2_1", "m1_2_2", "m1_2_3", "m1_3_1", "m1_3_2"], "—", [
+    G(6, "Aklama: tanım, aşamalar, yöntemler", ["m1_4_1"], "59-64", std("s.59-64 (yerleştirme, ayrıştırma/tabakalama, bütünleştirme; aklama yöntemleri)")),
+    G(7, "Hafta 1 tekrarı", ["m1_1", "m1_2_1", "m1_3_1", "m1_3_2", "m1_4_1"], "—", [
       "Ezber kartları: vadesi gelenlerin hepsi",
       "Karışık quiz: Hafta 1 konularından 20 soru",
       "Yanlışlarım listesini temizle (yanlışları tekrar çöz)"
     ], "tekrar"),
-    // ---------------- HAFTA 2 — Suç tarafı: aklama, TF, dondurma, KİS ----------------
-    G(8, "Aklama: tanım, aşamalar, yöntemler", ["m1_4_1"], "59-64", std("s.59-64 (yerleştirme, ayrıştırma/tabakalama, bütünleştirme; aklama yöntemleri)")),
-    G(9, "Aklama suçu (TCK 282) ve el koyma", ["m1_4_2"], "65-69", std("s.65-69 (maddi-manevi unsur, nitelikli hal, ceza, cezasızlık)"), "calisma", "Hukukçu avantajın bu gün en yüksek: suç tanımı tanıdık, ama sınav ayrıntıları (öncül suç alt sınırı, etkin pişmanlık şartları) dikkat ister."),
-    G(10, "Terörizmin finansmanı suçu ve kaynakları", ["m1_5_1"], "70-76", std("s.70-76 (6415: fon, TF suçu, yasadışı ve yasal görünümlü kaynaklar)")),
-    G(11, "Malvarlığının dondurulması (1/2)", ["m1_5_2"], "85-97", std("s.85-97 (kavramlar, dondurma yöntemleri: BMGK, yabancı ülke talebi, iç dondurma)")),
+    // ---------------- HAFTA 2 — Suç tarafı: aklama, TF, yaptırımlar, dondurma, KİS ----------------
+    G(8, "Aklama suçu (TCK 282) + uluslararası sözleşmeler", ["m1_4_2", "m1_2_2"], "65-69", std("s.65-69 (Viyana/Palermo sözleşmeleri ve öncül suç; maddi-manevi unsur, nitelikli hal, ceza, cezasızlık)"), "calisma", "Hukukçu avantajın bu gün en yüksek: suç tanımı tanıdık, ama sınav ayrıntıları (öncül suç alt sınırı, etkin pişmanlık şartları) dikkat ister. Uluslararası sözleşmelerin kalan kısmı (s.162-164) 22. günde gelecek."),
+    G(9, "Terörizmin finansmanı suçu ve kaynakları", ["m1_5_1"], "70-76", std("s.70-76 (6415: fon, TF suçu, yasadışı ve yasal görünümlü kaynaklar)")),
+    G(10, "BM yaptırımları ve OFAC", ["m1_2_3"], "77-84", [
+      ...std("s.77-84 (BMGK kararları, FATF'te dondurma, OFAC yaptırım türleri ve istisnalar)"),
+      "Güncel sekmesinde Tebliğ 34'ü (BM listeleri, 23.09.2026) oku"
+    ]),
+    G(11, "Malvarlığının dondurulması (1/2)", ["m1_5_2"], "85-94", std("s.85-94 (kavramlar, dondurma yöntemleri: BMGK, yabancı ülke talebi, iç dondurma)")),
     G(12, "Malvarlığının dondurulması (2/2)", ["m1_5_2"], "95-110", std("s.95-110 (usul, kararların icrası, dondurulan malvarlığının yönetimi, muhafaza, denetim, cezalar)"), "calisma", "Dondurma 4 soru ile Modül 1'in en ağır alt başlıklarından. Süreleri ve kimin karar verdiğini karta dök."),
     G(13, "Kitle imha silahlarının yayılmasının finansmanı", ["m1_6_1"], "111-133", std("s.111-133 (Kuzey Kore ve İran yaptırımları, 7262 dondurma usulü, itiraz, yönetim, cezalar)")),
-    G(14, "Hafta 2 tekrarı", ["m1_4_1", "m1_4_2", "m1_5_1", "m1_5_2", "m1_6_1"], "—", [
+    G(14, "Hafta 2 tekrarı", ["m1_4_2", "m1_2_2", "m1_5_1", "m1_2_3", "m1_5_2", "m1_6_1"], "—", [
       "Ezber kartları: vadesi gelenlerin hepsi",
       "Karışık quiz: Hafta 2 konularından 25 soru",
       "Dondurma: 6415 ve 7262 usullerini yan yana karşılaştıran kendi tablonu çıkar"
@@ -282,8 +283,8 @@ window.KONULAR = [
       "Ezber kartları: vadesi gelenlerin hepsi"
     ], "tekrar"),
     // ---------------- HAFTA 4 — Modül 2 çekirdeği: Müşterinin tanınması ----------------
-    G(22, "Yükümlüler + müşterinin tanınmasına giriş", ["m2_11_1", "m2_13_1"], "153-171", [
-      ...std("s.153-171 (yükümlüler, finansal kuruluşlar, FOBİM'ler, avukatların yükümlülüğü; kimlik tespiti gereken durumlar ve yöntemler)"),
+    G(22, "Yükümlüler + müşterinin tanınmasına giriş", ["m2_11_1", "m2_13_1", "m1_2_2"], "153-171", [
+      ...std("s.153-171 (yükümlüler, finansal kuruluşlar, FOBİM'ler, avukatların yükümlülüğü; s.162-164 uluslararası metinler — Modül 1 'uluslararası sözleşmeler' konusunun kalanı; kimlik tespiti gereken durumlar ve yöntemler)"),
       "Güncel sekmesi: eşikler 370.000 / 30.000 TL, yeni yükümlü (para nakli)"
     ], "calisma", "Modül 2'nin neredeyse yarısı (23 soru) 'Müşterinin Tanınması'ndan. Bu hafta en verimli haftan."),
     G(23, "Kimlik tespiti: gerçek, tüzel ve diğer kişiler", ["m2_13_1"], "171-181", std("s.171-181 (gerçek/tüzel kişi, dernek-vakıf, sendika, siyasi parti, yabancı tüzel kişi, güven sözleşmesi, kamu, müteakip işlemler)")),
@@ -7966,7 +7967,7 @@ ICERIK.sorular.push(
   EKRAN.program = function () {
     const bg = bugunGun();
     const haftalar = [1, 2, 3, 4, 5, 6];
-    const baslik = ["", "Kurumlar ve uluslararası çerçeve", "Suç tarafı: aklama, TF, dondurma, KİS", "Fintek, ŞİB, erteleme, tipolojiler + Modül 1 denemesi", "Modül 2 çekirdeği: Müşterinin Tanınması", "UKT, uyum yönetimi, denetim + Modül 2 denemesi", "Pekiştirme ve 2. denemeler"];
+    const baslik = ["", "Kurumlar, FATF, ulusal koordinasyon, aklamaya giriş", "Suç tarafı: aklama suçu, TF, yaptırımlar, dondurma, KİS", "Fintek, ŞİB, erteleme, tipolojiler + Modül 1 denemesi", "Modül 2 çekirdeği: Müşterinin Tanınması", "UKT, uyum yönetimi, denetim + Modül 2 denemesi", "Pekiştirme ve 2. denemeler"];
     $("#ana").innerHTML = `<h1>6 haftalık program</h1>
       <p class="alt">Günde ~1,5 saat · haftada 6 çalışma + 1 tekrar günü. Başlangıç: <b>${trTarih(S.baslangic)}</b> (Panel'den değiştirebilirsin). <b>📖 düğmeleri</b> SPL notlarını (22.07.2026 sürümü) ilgili sayfada açar.${PDF.uzak ? " Telefonda PDF baştan açılırsa düğmedeki <b>PDF sayfa</b> numarasına kaydır." : ""}</p>` +
       haftalar.map(h => { const gunler = PROGRAM.filter(g => g.hafta === h); const bitti = gunler.filter(gunBitti).length;

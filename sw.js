@@ -1,5 +1,5 @@
 // Çevrimdışı çalışma: önce ağdan dener (güncel sürüm gelsin), ağ yoksa önbellekten açar.
-const SURUM = "masak-uyum-e8fd2099e0";
+const SURUM = "masak-uyum-078bd1d11c";
 const DOSYALAR = ["./", "./index.html", "./manifest.webmanifest", "./ikon-180.png", "./ikon-192.png", "./ikon-512.png"];
 
 self.addEventListener("install", e => {
