@@ -7989,14 +7989,21 @@ ICERIK.sorular.push(
     });
   }
   EKRAN.program = function () {
-    const bg = bugunGun();
     const haftalar = [1, 2, 3, 4, 5, 6];
+    // Açık haftalar tarayıcıda saklanır (S.acikHaftalar). Kayıt yoksa: tamamlanmamış ilk hafta açılır.
+    const ilkEksik = (haftalar.find(h => !PROGRAM.filter(g => g.hafta === h).every(gunBitti)) || 6);
+    const acikMi = h => Array.isArray(S.acikHaftalar) ? S.acikHaftalar.includes(h) : h === ilkEksik;
     const baslik = ["", "Kurumlar, FATF, ulusal koordinasyon, aklamaya giriş", "Suç tarafı: aklama suçu, TF, yaptırımlar, dondurma, KİS", "Fintek, ŞİB, erteleme, tipolojiler + Modül 1 denemesi", "Modül 2 çekirdeği: Müşterinin Tanınması", "UKT, uyum yönetimi, denetim + Modül 2 denemesi", "Pekiştirme ve 2. denemeler"];
     $("#ana").innerHTML = `<h1>6 haftalık program</h1>
       <p class="alt">Günde ~1,5 saat · haftada 6 çalışma + 1 tekrar günü. Başlangıç: <b>${trTarih(S.baslangic)}</b> (Panel'den değiştirebilirsin). <b>📖 düğmeleri</b> SPL notlarını (22.07.2026 sürümü) ilgili sayfada açar.${PDF.uzak ? " Telefonda PDF baştan açılırsa düğmedeki <b>PDF sayfa</b> numarasına kaydır." : ""}</p>` +
       haftalar.map(h => { const gunler = PROGRAM.filter(g => g.hafta === h); const bitti = gunler.filter(gunBitti).length;
-        return `<details class="hafta" ${Math.ceil(bg / 7) === h ? "open" : ""}><summary>Hafta ${h} — ${baslik[h]} <span class="cip ${bitti === gunler.length ? "ok" : ""}">${bitti}/${gunler.length} gün</span></summary>${gunler.map(g => gunKarti(g)).join("")}</details>`; }).join("");
+        return `<details class="hafta" data-hafta="${h}" ${acikMi(h) ? "open" : ""}><summary>Hafta ${h} — ${baslik[h]} <span class="cip ${bitti === gunler.length ? "ok" : ""}">${bitti}/${gunler.length} gün</span></summary>${gunler.map(g => gunKarti(g)).join("")}</details>`; }).join("");
     gorevBagla();
+    // Yalnızca kullanıcı bir haftayı açıp kapatınca kaydet (tıklama veya klavye ile summary'ye basma)
+    document.querySelectorAll("details.hafta > summary").forEach(s => s.addEventListener("click", () => setTimeout(() => {
+      S.acikHaftalar = [...document.querySelectorAll("details.hafta[open]")].map(d => Number(d.dataset.hafta));
+      kaydet();
+    }, 0)));
   };
 
   // ---------- KONULAR ----------
